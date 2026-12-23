@@ -4144,7 +4144,7 @@ public class EsqlCapabilities {
         DEDUP_COMMAND,
 
         /** Support for the {@code DECISION} command. */
-        DECISION_COMMAND(Build.current().isSnapshot()),
+        DECISION_COMMAND,
 
         /**
          * Support for VALUES with date_range type.
@@ -5075,6 +5075,15 @@ public class EsqlCapabilities {
         RUNTIME_SCORE_FIX,
 
         /**
+         * A {@code _score} predicate combined using {@code AND} with a search that stays above a {@code LOOKUP JOIN}, a
+         * {@code JOIN} on a subquery or an {@code INLINE STATS} grouped by {@code _score}, such as a runtime {@code MATCH}, stays
+         * above the join with that search and sees its score, rather than being pushed below the join where it sees the score from
+         * before it. Adjacent {@code WHERE}s are combined that way, so the {@code _score} predicate can be in an earlier or a
+         * later {@code WHERE} than the search.
+         */
+        FIX_SCORE_PREDICATE_PUSHED_BELOW_JOIN,
+
+        /**
          * A column declared {@code date} over a Parquet column the file renders {@code date_nanos} decodes straight
          * to milliseconds. The read this widens is {@code TIMESTAMP(MICROS)}: older nodes scaled to nanoseconds
          * first, so a value outside 1677-09-21 .. 2262-04-11 answered {@code null} although {@code date} covers it.
@@ -5431,12 +5440,6 @@ public class EsqlCapabilities {
         UNION_TYPES_CONVERSION_WITH_BASE,
 
         /**
-         * The usage information for ESQL has a {@code rest_origins} section that splits {@code queries.rest} by the Elastic
-         * product in the {@code X-elastic-product-origin} header.
-         */
-        USAGE_REST_ORIGINS,
-
-        /**
          * A warning when a query names a new column with a leading {@code _}, e.g. {@code EVAL _x = 1}, and when a view
          * definition that does so is stored. Such names are reserved for internal columns like {@code _index}, {@code _score}
          * or {@code _fork}. Only the test of the warning itself requires this: other tests allow the warning, so they keep
@@ -5533,11 +5536,6 @@ public class EsqlCapabilities {
          * Merge branch null-fills preserve counter types so {@code FORK} branches lacking a counter column align with the merge output.
          */
         FORK_COUNTER_NULL_FILL,
-
-        /**
-         * The usage information for ESQL has a {@code direct_clients} section. It does not count queries sent by Kibana.
-         */
-        USAGE_DIRECT_CLIENTS,
 
         /**
          * A filter on {@code METADATA _score} ({@code ==}, {@code !=} or {@code IN}) was pushed to Lucene as a query on a
